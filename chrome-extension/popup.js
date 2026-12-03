@@ -1,154 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 "use strict";
-
-const statusNode = document.querySelector("#status");
-const diagnosticsNode = document.querySelector("#diagnostics");
-const renewButton = document.querySelector("#renew");
-let lastReport = "Noch keine Prüfung durchgeführt.";
-
-function setStatus(message, error = false) {
-  statusNode.textContent = message;
-  statusNode.classList.toggle("error", error);
-}
-
-async function runInPage(func) {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !tab.url?.startsWith("https://<scrubbed-url-domain>")) {
-    throw new Error("Öffne zuerst 'Meins > Anzeigen' auf kleinanzeigen.de.");
-  }
-  const [{ result }] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func
-  });
-  return { result, url: tab.url };
-}
-
-function diagnosePage() {
-  const normalize = (text) => (text || "").replace(/\s+/g, " ").trim();
-  const visible = (element) => {
-    const style = window.getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
-    return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
-  };
-  const isDisabled = (element) =>
-    element.disabled === true ||
-    element.getAttribute("aria-disabled") === "true" ||
-    element.hasAttribute("disabled") ||
-    element.classList.contains("disabled") ||
-    window.getComputedStyle(element).pointerEvents === "none";
-
-  const buttons = [...document.querySelectorAll("button, a")].filter((element) => {
-    const text = normalize(element.textContent).toLowerCase();
-    return visible(element) && (text === "verlängern" || text === "anzeige verlängern");
-  });
-
-  const entries = buttons.map((button, index) => {
-    const card = button.closest("article, li, [class*='ad-listitem'], [class*='card'], section") || button.parentElement?.parentElement;
-    const cardText = normalize(card?.innerText);
-    const endMatch = cardText.match(/Endet am \d{1,2}\.\d{1,2}\.\d{4}/i);
-    const heading = card?.querySelector("h1, h2, h3, h4, [class*='title']");
-    return {
-      index: index + 1,
-      title: normalize(heading?.textContent) || "Titel nicht erkannt",
-      ends: endMatch?.[0] || "Ablaufdatum nicht erkannt",
-      disabled: isDisabled(button),
-      tag: button.tagName,
-      ariaDisabled: button.getAttribute("aria-disabled"),
-      hasDisabledAttribute: button.hasAttribute("disabled"),
-      className: String(button.className).slice(0, 180)
-    };
-  });
-
-  const enabled = buttons.filter((button) => !isDisabled(button));
-  buttons.forEach((button) => {
-    button.style.outline = isDisabled(button) ? "3px solid #c33" : "3px solid #86b817";
-    button.style.outlineOffset = "3px";
-  });
-  enabled[0]?.scrollIntoView({ behavior: "smooth", block: "center" });
-
-  return {
-    pageTitle: document.title,
-    totalControls: document.querySelectorAll("button, a").length,
-    renewButtons: buttons.length,
-    enabledRenewButtons: enabled.length,
-    disabledRenewButtons: buttons.length - enabled.length,
-    entries
-  };
-}
-
-function clickFirstEnabledRenew() {
-  const normalize = (text) => (text || "").replace(/\s+/g, " ").trim().toLowerCase();
-  const disabled = (element) =>
-    element.disabled === true || element.getAttribute("aria-disabled") === "true" ||
-    element.hasAttribute("disabled") || element.classList.contains("disabled") ||
-    window.getComputedStyle(element).pointerEvents === "none";
-  const target = [...document.querySelectorAll("button, a")].find((element) => {
-    const text = normalize(element.textContent);
-    return (text === "verlängern" || text === "anzeige verlängern") && !disabled(element);
-  });
-  if (!target) return { ok: false, reason: "Kein aktiver Verlängern-Button gefunden." };
-  target.click();
-  return { ok: true };
-}
-
-function formatReport(payload) {
-  const report = payload.result;
-  const lines = [
-    `URL: ${payload.url}`,
-    `Seitentitel: ${report.pageTitle}`,
-    `Buttons/Links insgesamt: ${report.totalControls}`,
-    `Verlängern gefunden: ${report.renewButtons}`,
-    `Davon aktiv: ${report.enabledRenewButtons}`,
-    `Davon deaktiviert: ${report.disabledRenewButtons}`,
-    ""
-  ];
-  report.entries.forEach((entry) => {
-    lines.push(`#${entry.index} ${entry.disabled ? "DEAKTIVIERT" : "AKTIV"}`);
-    lines.push(`Titel: ${entry.title}`);
-    lines.push(`Ablauf: ${entry.ends}`);
-    lines.push(`HTML: ${entry.tag}, aria-disabled=${entry.ariaDisabled}, disabled=${entry.hasDisabledAttribute}`);
-    lines.push(`Klassen: ${entry.className || "keine"}`, "");
-  });
-  if (!report.renewButtons) {
-    lines.push("Mögliche Ursache: Seitentext oder HTML-Struktur wurde geändert, oder die Anzeigenübersicht ist noch nicht vollständig geladen.");
-  } else if (!report.enabledRenewButtons) {
-    lines.push("Ergebnis: Alle gefundenen Verlängern-Buttons sind deaktiviert. Die Erweiterung klickt deshalb absichtlich nichts an.");
-  }
-  return lines.join("\n");
-}
-
-document.querySelector("#scan").addEventListener("click", async () => {
-  try {
-    setStatus("Prüfe Seite …");
-    const payload = await runInPage(diagnosePage);
-    lastReport = formatReport(payload);
-    diagnosticsNode.textContent = lastReport;
-    renewButton.disabled = payload.result.enabledRenewButtons < 1;
-    setStatus(
-      payload.result.enabledRenewButtons
-        ? `${payload.result.enabledRenewButtons} aktive Verlängerung(en) gefunden.`
-        : `Keine aktive Verlängerung. ${payload.result.disabledRenewButtons} deaktivierte gefunden.`,
-      payload.result.enabledRenewButtons < 1
-    );
-  } catch (error) {
-    renewButton.disabled = true;
-    lastReport = `Fehler: ${error.message || String(error)}`;
-    diagnosticsNode.textContent = lastReport;
-    setStatus(lastReport, true);
-  }
-});
-
-document.querySelector("#renew").addEventListener("click", async () => {
-  try {
-    const { result } = await runInPage(clickFirstEnabledRenew);
-    if (!result.ok) throw new Error(result.reason);
-    setStatus("Aktiven Verlängern-Button angeklickt. Bitte die Folgeseite kontrollieren.");
-  } catch (error) {
-    setStatus(error.message || String(error), true);
-  }
-});
-
-document.querySelector("#copy").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(lastReport);
-  setStatus("Diagnose wurde kopiert.");
-});
+const statusNode=document.querySelector("#status"),diagnosticsNode=document.querySelector("#diagnostics"),renewButton=document.querySelector("#renew");let lastReport="Noch keine Prüfung durchgeführt.";
+function setStatus(message,error=false){statusNode.textContent=message;statusNode.classList.toggle("error",error)}
+async function saveState(status,report,extra={}){lastReport=report||lastReport;await chrome.storage.local.set({lastStatus:status,lastReport,lastUpdated:new Date().toLocaleString("de-DE"),...extra})}
+async function restoreState(){const x=await chrome.storage.local.get(["lastStatus","lastReport","lastUpdated","lastResult"]);if(x.lastReport){lastReport=x.lastReport;diagnosticsNode.textContent=`Gespeichert: ${x.lastUpdated||"unbekannt"}\n${x.lastReport}`}if(x.lastStatus)setStatus(x.lastStatus);if(x.lastResult?.enabled>0)renewButton.disabled=false}
+async function runInPage(func){const[tab]=await chrome.tabs.query({active:true,currentWindow:true});if(!tab?.id||!tab.url?.startsWith("https://<scrubbed-url-domain>"))throw Error("Öffne zuerst Meins > Anzeigen auf kleinanzeigen.de.");const[{result}]=await chrome.scripting.executeScript({target:{tabId:tab.id},func});return{result,url:tab.url}}
+function diagnosePage(){const n=x=>(x||"").replace(/\s+/g," ").trim(),dis=e=>e.disabled===true||e.getAttribute("aria-disabled")==="true"||e.hasAttribute("disabled")||e.classList.contains("disabled")||getComputedStyle(e).pointerEvents==="none",vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"},buttons=[...document.querySelectorAll("button,a")].filter(e=>{const t=n(e.textContent).toLowerCase();return vis(e)&&(t==="verlängern"||t==="anzeige verlängern")});buttons.forEach(b=>{b.style.outline=dis(b)?"3px solid #c33":"3px solid #86b817";b.style.outlineOffset="3px"});return{title:document.title,total:document.querySelectorAll("button,a").length,found:buttons.length,enabled:buttons.filter(b=>!dis(b)).length,disabled:buttons.filter(dis).length}}
+async function completeFreeRenewal(){const sleep=ms=>new Promise(r=>setTimeout(r,ms)),norm=x=>(x||"").replace(/\s+/g," ").trim().toLowerCase(),disabled=e=>e.disabled===true||e.getAttribute("aria-disabled")==="true"||e.hasAttribute("disabled")||getComputedStyle(e).pointerEvents==="none";
+const first=[...document.querySelectorAll("button,a")].find(e=>(norm(e.textContent)==="verlängern"||norm(e.textContent)==="anzeige verlängern")&&!disabled(e));if(!first)return{ok:false,step:"Übersicht",reason:"Kein aktiver Verlängern-Button gefunden."};first.click();
+let free=null;for(let i=0;i<30&&!free;i++){await sleep(200);const labels=[...document.querySelectorAll("label")];free=labels.find(l=>norm(l.textContent).startsWith("nur verlängern"));if(!free){const text=[...document.querySelectorAll("button,div,span,p")].find(e=>norm(e.textContent)==="nur verlängern");free=text?.closest("label")||text}}
+if(!free)return{ok:false,step:"Dialog",reason:"Option 'Nur verlängern' nicht gefunden."};const radio=free.querySelector("input[type=radio]")||document.querySelector("input[type=radio][value*='extend' i]");if(radio){radio.click();radio.dispatchEvent(new Event("change",{bubbles:true}))}else free.click();
+let confirm=null;for(let i=0;i<30&&!confirm;i++){await sleep(200);confirm=[...document.querySelectorAll("button")].find(b=>norm(b.textContent)==="anzeige verlängern"&&!disabled(b))}
+if(!confirm)return{ok:false,step:"Bestätigung",reason:"Button 'Anzeige verlängern' blieb deaktiviert oder wurde nicht gefunden."};confirm.click();return{ok:true,step:"Fertig",reason:"Kostenlose Verlängerung bestätigt."}}
+function report(p){const x=p.result;return[`URL: ${p.url}`,`Seitentitel: ${x.title}`,`Buttons/Links: ${x.total}`,`Verlängern gefunden: ${x.found}`,`Aktiv: ${x.enabled}`,`Deaktiviert: ${x.disabled}`].join("\n")}
+document.querySelector("#scan").onclick=async()=>{try{const p=await runInPage(diagnosePage),text=report(p),msg=p.result.enabled?`${p.result.enabled} aktive Verlängerung(en) gefunden.`:`Keine aktive Verlängerung. ${p.result.disabled} deaktivierte gefunden.`;diagnosticsNode.textContent=text;renewButton.disabled=p.result.enabled<1;setStatus(msg,p.result.enabled<1);await saveState(msg,text,{lastResult:p.result})}catch(e){const msg=`Fehler: ${e.message}`;setStatus(msg,true);diagnosticsNode.textContent=msg;await saveState(msg,msg)}};
+renewButton.onclick=async()=>{try{renewButton.disabled=true;setStatus("Verlängerung läuft …");await saveState("Verlängerung läuft …",lastReport);const{result}=await runInPage(completeFreeRenewal);const msg=`${result.step}: ${result.reason}`;setStatus(msg,!result.ok);lastReport+=`\n\n${new Date().toLocaleString("de-DE")}: ${msg}`;diagnosticsNode.textContent=lastReport;await saveState(msg,lastReport,{lastAction:result})}catch(e){const msg=`Fehler: ${e.message}`;setStatus(msg,true);await saveState(msg,`${lastReport}\n\n${msg}`)}finally{renewButton.disabled=false}};
+document.querySelector("#copy").onclick=async()=>{await navigator.clipboard.writeText(lastReport);setStatus("Diagnose kopiert.")};document.querySelector("#clear").onclick=async()=>{await chrome.storage.local.clear();lastReport="Noch keine Prüfung durchgeführt.";diagnosticsNode.textContent=lastReport;setStatus("Gespeicherte Daten gelöscht.");renewButton.disabled=true};restoreState();

@@ -1,25 +1,13 @@
 <!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Gratis verlängern</title>
-  <link rel="stylesheet" href="popup.css">
-</head>
-<body>
-  <main>
-    <h1>Gratis verlängern</h1>
-    <p>Die Erweiterung erkennt aktive und deaktivierte „Verlängern“-Buttons getrennt.</p>
-    <button id="scan" class="primary">Seite prüfen</button>
-    <button id="renew" disabled>Erste aktive Anzeige verlängern</button>
-    <button id="copy">Diagnose kopieren</button>
-    <p id="status" role="status" aria-live="polite"></p>
-    <details open>
-      <summary>Diagnose</summary>
-      <pre id="diagnostics">Noch keine Prüfung durchgeführt.</pre>
-    </details>
-    <p class="hint">Deaktivierte Buttons werden niemals angeklickt. Kostenpflichtige Optionen wie „Hochschieben“ werden ignoriert.</p>
-  </main>
-  <script src="popup.js"></script>
-</body>
-</html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gratis verlängern</title><link rel="stylesheet" href="popup.css"></head>
+<body><main>
+<h1>Gratis verlängern</h1>
+<p>Diagnose und letzter Ablauf werden dauerhaft lokal gespeichert.</p>
+<button id="scan" class="primary">Seite prüfen</button>
+<button id="renew" disabled>Erste aktive Anzeige gratis verlängern</button>
+<button id="copy">Diagnose kopieren</button>
+<button id="clear">Gespeicherte Daten löschen</button>
+<p id="status" role="status" aria-live="polite"></p>
+<details open><summary>Gespeicherte Diagnose</summary><pre id="diagnostics">Noch keine Prüfung durchgeführt.</pre></details>
+<p class="hint">Der Ablauf wählt im Dialog „Nur verlängern“ und bestätigt anschließend „Anzeige verlängern“. Kostenpflichtige Optionen werden nicht gewählt.</p>
+</main><script src="popup.js"></script></body></html>
