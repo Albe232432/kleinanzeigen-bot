@@ -1,11 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 :root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-body { margin: 0; width: 350px; background: #f7f7f7; color: #242424; }
+body { margin: 0; width: 390px; background: #f7f7f7; color: #242424; }
 main { padding: 18px; }
 h1 { margin: 0 0 8px; font-size: 21px; }
 p { line-height: 1.4; }
-button { width: 100%; margin-top: 10px; padding: 11px; border: 1px solid #6f9c0b; border-radius: 8px; background: #86b817; color: #132000; font-weight: 700; cursor: pointer; }
+button { width: 100%; margin-top: 9px; padding: 10px; border: 1px solid #6f9c0b; border-radius: 8px; background: #fff; color: #315600; font-weight: 700; cursor: pointer; }
+button.primary { background: #86b817; color: #132000; }
 button:disabled { border-color: #bbb; background: #ddd; color: #777; cursor: not-allowed; }
 #status { min-height: 22px; color: #315600; font-weight: 650; }
 #status.error { color: #a32121; }
-.warning { font-size: 12px; color: #666; }
+details { margin-top: 10px; }
+summary { cursor: pointer; font-weight: 700; }
+pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; border: 1px solid #ccc; border-radius: 7px; background: #fff; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hint { font-size: 12px; color: #666; }
