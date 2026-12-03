@@ -1,14 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Kleinanzeigen Gratis-Verlängerer",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Verlängert alle verfügbaren Anzeigen kostenlos über mehrere Seiten, mit einstellbarer Pause und Fehlerstopp.",
   "action": {"default_title": "Gratis verlängern", "default_popup": "popup.html"},
   "permissions": ["activeTab", "storage"],
   "host_permissions": ["https://<scrubbed-url-domain>/*"],
-  "content_scripts": [{
-    "matches": ["https://<scrubbed-url-domain>/*"],
-    "js": ["content.js"],
-    "run_at": "document_idle"
-  }]
+  "content_scripts": [{"matches": ["https://<scrubbed-url-domain>/*"], "js": ["content.js"], "run_at": "document_idle"}]
 }
