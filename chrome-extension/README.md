@@ -1,18 +1,14 @@
 # Kleinanzeigen Gratis-Verlängerer
 
-Diese Manifest-V3-Erweiterung sucht in der Anzeigenübersicht nach dem von Kleinanzeigen angebotenen Button `Verlängern` und öffnet ihn für die erste gefundene Anzeige.
-
-Sie bucht keine Hochpush-, Plus-, Premium- oder sonstige kostenpflichtige Option. Falls nach dem Klick ein Preis angezeigt wird, den Vorgang abbrechen.
+Version 0.4 verlängert nacheinander alle aktuell aktiven Anzeigen. Nach jeder erfolgreichen Verlängerung wird auf derselben Seite erneut gesucht. Sind dort keine aktiven Buttons mehr vorhanden, wird über die sichtbare Seitennavigation zur nächsten Seite gewechselt. Bei jedem Fehler stoppt der Ablauf und speichert die genaue Meldung.
 
 ## Installation
 
 1. `chrome://extensions` öffnen.
 2. Entwicklermodus aktivieren.
 3. `Entpackte Erweiterung laden` wählen.
-4. Diesen Ordner auswählen.
-5. Bei Kleinanzeigen unter `Meins` die Anzeigenübersicht öffnen.
-6. Erweiterung öffnen, suchen und anschließend die Verlängerung starten.
+4. Diesen Ordner auswählen oder bei einer bestehenden Installation auf `Neu laden` klicken.
+5. Unter `Meins > Anzeigen` Seite 1 öffnen.
+6. Erweiterung öffnen und `Alle kostenlosen Verlängerungen starten` wählen.
 
-Kleinanzeigen kann die Seitenstruktur ändern. Deshalb immer kontrollieren, was nach dem Klick angezeigt wird. Eine Verlängerung ist nur möglich, wenn Kleinanzeigen sie für die jeweilige Anzeige anbietet.
-
-Lizenz: AGPL-3.0-or-later
+Das Protokoll bleibt in `chrome.storage.local` gespeichert. Die Erweiterung wählt ausschließlich `Nur verlängern` und bucht keine kostenpflichtige Hochschieb-Option.
