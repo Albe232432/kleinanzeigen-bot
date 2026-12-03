@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kleinanzeigen Bot Assistant</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Kleinanzeigen Bot</h1>
+    <p class="lead">Anzeigenformular als Bot-JSON sichern oder aus einer JSON-Datei befüllen.</p>
+
+    <button id="export" class="primary">Formular exportieren</button>
+
+    <label class="file-label" for="import-file">JSON auswählen</label>
+    <input id="import-file" type="file" accept="application/json,.json">
+    <button id="import" disabled>Formular befüllen</button>
+
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="hint">Die Erweiterung läuft nur auf kleinanzeigen.de. Prüfe alle Felder vor Veröffentlichung.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
