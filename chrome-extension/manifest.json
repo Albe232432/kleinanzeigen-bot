@@ -1,10 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Kleinanzeigen Gratis-Verlängerer",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Sichere kostenlose Verlängerung mit Vorschau, Limits, Wiederaufnahme, Zufallspause und Prüfzeitplan.",
-  "icons": {"128": "icon.svg"},
-  "action": {"default_title": "Gratis verlängern", "default_popup": "popup.html", "default_icon": "icon.svg"},
+  "action": {"default_title": "Gratis verlängern", "default_popup": "popup.html"},
   "background": {"service_worker": "background.js"},
   "permissions": ["activeTab", "storage", "alarms", "notifications", "tabs"],
   "host_permissions": ["https://<scrubbed-url-domain>/*"],
