@@ -1,14 +1,16 @@
 # Kleinanzeigen Gratis-Verlängerer
 
-Version 0.4 verlängert nacheinander alle aktuell aktiven Anzeigen. Nach jeder erfolgreichen Verlängerung wird auf derselben Seite erneut gesucht. Sind dort keine aktiven Buttons mehr vorhanden, wird über die sichtbare Seitennavigation zur nächsten Seite gewechselt. Bei jedem Fehler stoppt der Ablauf und speichert die genaue Meldung.
+Version 0.5 verlängert nacheinander alle aktuell aktiven Anzeigen über alle sichtbaren Ergebnisseiten. Zwischen zwei Anzeigen wartet die Erweiterung eine selbst einstellbare Zeit von 1 bis 3600 Sekunden. Der Standardwert beträgt 10 Sekunden und wird lokal gespeichert.
+
+Während der Pause zeigt die Erweiterung die verbleibenden Sekunden an. Der Ablauf kann auch während der Pause gestoppt werden. Bei jedem Fehler stoppt die Automatik und speichert die genaue Meldung.
 
 ## Installation
 
 1. `chrome://extensions` öffnen.
 2. Entwicklermodus aktivieren.
-3. `Entpackte Erweiterung laden` wählen.
-4. Diesen Ordner auswählen oder bei einer bestehenden Installation auf `Neu laden` klicken.
-5. Unter `Meins > Anzeigen` Seite 1 öffnen.
-6. Erweiterung öffnen und `Alle kostenlosen Verlängerungen starten` wählen.
+3. Bei der vorhandenen Erweiterung `Neu laden` klicken oder den Ordner erneut laden.
+4. Unter `Meins > Anzeigen` Seite 1 öffnen.
+5. Gewünschte Pause in Sekunden eintragen.
+6. `Alle kostenlosen Verlängerungen starten` wählen.
 
-Das Protokoll bleibt in `chrome.storage.local` gespeichert. Die Erweiterung wählt ausschließlich `Nur verlängern` und bucht keine kostenpflichtige Hochschieb-Option.
+Die Erweiterung wählt ausschließlich `Nur verlängern` und bucht keine kostenpflichtige Hochschieb-Option.
