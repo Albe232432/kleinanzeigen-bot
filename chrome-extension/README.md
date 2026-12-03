@@ -1,5 +1,9 @@
-# Kleinanzeigen Gratis-Verlängerer
+# Kleinanzeigen Gratis-Verlängerer v0.7
 
-Version 0.6 schließt nach einer erfolgreichen Verlängerung den nachgeschalteten Hochschieben-Hinweis, bevor die nächste Anzeige bearbeitet wird. Für den Seitenwechsel werden nur Steuerelemente innerhalb der echten Seitennavigation berücksichtigt. Nach dem Klick wird geprüft, ob URL oder aktive Seitennummer tatsächlich geändert wurden. Bleibt die Seite unverändert, stoppt die Erweiterung mit einer Fehlermeldung statt in einer Schleife weiterzuklicken.
+Enthält Vorschau ohne Klicks, Titel/ID/Ablaufdatum im Protokoll, Schutz vor Doppelbearbeitung und Navigationsschleifen, direkte Seitennavigation, Erfolgskontrolle, zufällige Pause, Wiederaufnahme, Anzeigen- und Seitenlimits, Abschlussübersicht sowie einen regelmäßigen reinen Prüfzeitplan mit Benachrichtigung.
 
-Die Pause zwischen Anzeigen ist von 1 bis 3600 Sekunden einstellbar und wird lokal gespeichert. Die Erweiterung wählt ausschließlich `Nur verlängern`.
+## Installation
+
+`chrome://extensions` öffnen, Entwicklermodus aktivieren und diesen Ordner als entpackte Erweiterung laden. Nach jedem Update Erweiterung und Kleinanzeigen-Seite neu laden.
+
+Der automatische Zeitplan prüft nur eine bereits geöffnete Kleinanzeigen-Seite und verlängert keine Anzeigen selbstständig.
